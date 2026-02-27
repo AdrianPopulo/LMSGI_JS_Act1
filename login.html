@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Login</title>
+  <style>
+    body { font-family: system-ui, Arial, sans-serif; margin: 24px; max-width: 720px; }
+    form { display: grid; gap: 12px; padding: 16px; border: 1px solid #ddd; border-radius: 10px; }
+    label { display: grid; gap: 6px; }
+    input[type="text"], input[type="password"] { padding: 10px; border: 1px solid #bbb; border-radius: 8px; }
+    .row { display: flex; align-items: center; gap: 10px; }
+    .hintbox { margin-top: 14px; padding: 12px; border: 1px dashed #bbb; border-radius: 10px; }
+    .hintline { margin: 6px 0; }
+    button { padding: 10px 14px; border: 0; border-radius: 8px; cursor: pointer; }
+    button[hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <h1>Formulari de login</h1>
+
+  <form id="loginForm" action="pelis.html" method="get">
+    <label>
+      Nom d'usuari
+      <input id="username" type="text" placeholder="ex: usuari@domini.com" required />
+    </label>
+
+    <label>
+      Contrasenya
+      <input id="password" type="password" placeholder="········" required />
+    </label>
+
+    <div class="row">
+      <input id="togglePwd" type="checkbox" />
+      <label for="togglePwd">Mostrar contrasenya</label>
+    </div>
+
+    <!-- Botó ocult fins que tot sigui correcte -->
+    <button id="submitBtn" type="submit" hidden>Entrar</button>
+  </form>
+
+  <div id="hints" class="hintbox" aria-live="polite">
+    <div id="userHint" class="hintline">❌ El nom d'usuari ha de contenir una @</div>
+
+    <div class="hintline" style="margin-top:10px;">Contrasenya:</div>
+    <div id="pwdLowerHint" class="hintline">❌ Ha de contenir una minúscula</div>
+    <div id="pwdUpperHint" class="hintline">❌ Ha de contenir una majúscula</div>
+    <div id="pwdNumberHint" class="hintline">❌ Ha de contenir un número</div>
+    <div id="pwdLenHint" class="hintline">❌ Ha de tenir mínim 8 caràcters</div>
+  </div>
+
+  <script>
+    // =========================
+    // PART 1: VALIDACIÓ LOGIN
+    // =========================
+
+    const usernameInput = document.getElementById("username");
+    const passwordInput = document.getElementById("password");
+    const togglePwd = document.getElementById("togglePwd");
+    const submitBtn = document.getElementById("submitBtn");
+    const hintsBox = document.getElementById("hints");
+
+    const userHint = document.getElementById("userHint");
+    const pwdLowerHint = document.getElementById("pwdLowerHint");
+    const pwdUpperHint = document.getElementById("pwdUpperHint");
+    const pwdNumberHint = document.getElementById("pwdNumberHint");
+    const pwdLenHint = document.getElementById("pwdLenHint");
+
+    function usernameIsValid(username) {
+      return username.includes("@");
+    }
+
+    function passwordChecks(password) {
+      const hasLower = /[a-zàèìòùáéíóúüñç]/.test(password);
+      const hasUpper = /[A-ZÀÈÌÒÙÁÉÍÓÚÜÑÇ]/.test(password);
+      const hasNumber = /[0-9]/.test(password);
+      const hasMinLen = password.length >= 8;
+      return { hasLower, hasUpper, hasNumber, hasMinLen };
+    }
+
+    function updateUI() {
+      const username = usernameInput.value.trim();
+      const password = passwordInput.value;
+
+      const okUser = usernameIsValid(username);
+      userHint.textContent = (okUser ? "✅ " : "❌ ") + "El nom d'usuari ha de contenir una @";
+
+      const c = passwordChecks(password);
+      pwdLowerHint.textContent  = (c.hasLower ? "✅ " : "❌ ") + "Ha de contenir una minúscula";
+      pwdUpperHint.textContent  = (c.hasUpper ? "✅ " : "❌ ") + "Ha de contenir una majúscula";
+      pwdNumberHint.textContent = (c.hasNumber ? "✅ " : "❌ ") + "Ha de contenir un número";
+      pwdLenHint.textContent    = (c.hasMinLen ? "✅ " : "❌ ") + "Ha de tenir mínim 8 caràcters";
+
+      const allOk = okUser && c.hasLower && c.hasUpper && c.hasNumber && c.hasMinLen;
+      submitBtn.hidden = !allOk;
+      hintsBox.hidden = allOk;
+    }
+
+    togglePwd.addEventListener("change", () => {
+      passwordInput.type = togglePwd.checked ? "text" : "password";
+    });
+
+    usernameInput.addEventListener("input", updateUI);
+    passwordInput.addEventListener("input", updateUI);
+
+    updateUI();
+  </script>
+</body>
+</html>

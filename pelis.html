@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pel·lícules</title>
+  <style>
+    body { font-family: system-ui, Arial, sans-serif; margin: 24px; }
+    header { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
+    input[type="search"] { padding: 10px; border: 1px solid #bbb; border-radius: 8px; min-width: 260px; }
+    button { padding: 10px 14px; border: 0; border-radius: 8px; cursor: pointer; }
+    .meta { color: #555; font-size: 0.95rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 12px; }
+    .card { border: 1px solid #ddd; border-radius: 12px; padding: 14px; background: #fff; }
+    .title { font-size: 1.05rem; font-weight: 700; margin: 0 0 6px; }
+    .line { margin: 6px 0; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; border: 1px solid #ddd; font-size: 0.85rem; }
+    .empty { padding: 14px; border: 1px dashed #bbb; border-radius: 10px; }
+  </style>
+</head>
+<body>
+  <h1>Pel·lícules</h1>
+
+  <header>
+    <input id="searchInput" type="search" placeholder="Cerca per qualsevol camp (títol, director, any...)" />
+    <button id="searchBtn" type="button">Cerca</button>
+    <span id="countInfo" class="meta"></span>
+  </header>
+
+  <main>
+    <div id="grid" class="grid" aria-live="polite"></div>
+    <div id="emptyState" class="empty" hidden>No s'han trobat pel·lícules amb aquest criteri.</div>
+  </main>
+
+  <!-- PRIMER: dades -->
+  <script src="infopelis.js"></script>
+
+  <!-- DESPRÉS: codi que usa 'pelicules' -->
+  <script>
+    // =========================
+    // PART 2: GRID + CERCA
+    // =========================
+
+    const searchInput = document.getElementById("searchInput");
+    const searchBtn = document.getElementById("searchBtn");
+    const grid = document.getElementById("grid");
+    const countInfo = document.getElementById("countInfo");
+    const emptyState = document.getElementById("emptyState");
+
+    function createMovieCard(movie) {
+      const card = document.createElement("article");
+      card.className = "card";
+
+      const title = document.createElement("h2");
+      title.className = "title";
+      title.textContent = movie.title;
+
+      const year = document.createElement("div");
+      year.className = "line";
+      year.innerHTML = "<span class='badge'>Any</span> " + movie.year;
+
+      const genre = document.createElement("div");
+      genre.className = "line";
+      genre.innerHTML = "<span class='badge'>Gènere</span> " + movie.genre;
+
+      const director = document.createElement("div");
+      director.className = "line";
+      director.innerHTML = "<span class='badge'>Director</span> " + movie.director;
+
+      const actors = document.createElement("div");
+      actors.className = "line";
+      actors.innerHTML = "<span class='badge'>Actors</span> " + movie.actors;
+
+      const oscars = document.createElement("div");
+      oscars.className = "line";
+      oscars.innerHTML = "<span class='badge'>Òscars</span> " + movie.oscars;
+
+      card.appendChild(title);
+      card.appendChild(year);
+      card.appendChild(genre);
+      card.appendChild(director);
+      card.appendChild(actors);
+      card.appendChild(oscars);
+
+      return card;
+    }
+
+    function renderMovies(list) {
+      grid.innerHTML = "";
+      emptyState.hidden = list.length !== 0;
+      countInfo.textContent = "Mostrant " + list.length + " pel·lícules";
+
+      for (const movie of list) {
+        grid.appendChild(createMovieCard(movie));
+      }
+    }
+
+    function movieMatchesQuery(movie, query) {
+      const q = query.toLowerCase();
+
+      const fields = [
+        movie.title,
+        movie.year,
+        movie.genre,
+        movie.director,
+        movie.actors,
+        movie.oscars
+      ].map(v => String(v).toLowerCase());
+
+      return fields.some(text => text.includes(q));
+    }
+
+    function applySearch() {
+      const query = searchInput.value.trim();
+
+      if (query === "") {
+        renderMovies(pelicules);
+        return;
+      }
+
+      const filtered = pelicules.filter(movie => movieMatchesQuery(movie, query));
+      renderMovies(filtered);
+    }
+
+    searchBtn.addEventListener("click", applySearch);
+    searchInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") applySearch();
+    });
+
+    searchInput.addEventListener("input", () => {
+      if (searchInput.value.trim() === "") applySearch();
+    });
+
+    // Inicialització: mostrar totes
+    renderMovies(pelicules);
+  </script>
+</body>
+</html>
